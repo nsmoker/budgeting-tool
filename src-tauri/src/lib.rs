@@ -132,10 +132,17 @@ fn write_clipboard_text(app: AppHandle, text: String) -> Result<(), String> {
         .map_err(|e| format!("Clipboard write failed: {}", e))
 }
 
+#[tauri::command]
+fn get_app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(AppDirtyState {
             is_dirty: AtomicBool::new(false),
             allow_close: AtomicBool::new(false),
@@ -194,6 +201,7 @@ pub fn run() {
             confirm_close_window,
             read_clipboard_text,
             write_clipboard_text,
+            get_app_version,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Budgeting Tool");

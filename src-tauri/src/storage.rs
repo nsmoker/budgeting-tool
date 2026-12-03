@@ -574,4 +574,30 @@ mod tests {
 
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn loads_legacy_rmap_without_budget_meta_and_preserves_created_at_on_overwrite() {
+        let dir = temp_test_dir("legacy");
+        let legacy_path = dir.join("moms-roadmap.rmap");
+        let legacy_json = json!({
+            "income": { "grossMonthly": 6200.50 },
+            "expenses": [],
+            "groups": [{ "id": "grp-1", "name": "Step 1" }],
+            "goals": []
+        });
+        fs::write(&legacy_path, serde_json::to_string_pretty(&legacy_json).unwrap()).unwrap();
+
+        let listed = list_budgets_in_dir(&dir).unwrap();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].id, "moms-roadmap");
+        assert_eq!(listed[0].name, "Moms Roadmap");
+        assert_eq!(listed[0].gross_monthly, 6200.50);
+
+        let first_save = save_budget_in_dir(&dir, Some("moms-roadmap"), "Mom's Plan", legacy_json.clone()).unwrap();
+        let second_save = save_budget_in_dir(&dir, Some("moms-roadmap"), "Mom's Plan", legacy_json).unwrap();
+        assert_eq!(first_save.created_at, second_save.created_at);
+        assert_eq!(second_save.name, "Mom's Plan");
+
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

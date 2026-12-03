@@ -8,8 +8,10 @@ interface HeaderProps {
     canUndo: boolean;
     canRedo: boolean;
     themePreference: ThemePreference;
+    availableUpdateVersion: string | null;
     onSave: () => void;
     onOpenBudgets: () => void;
+    onOpenUpdateModal: () => void;
     onUndo: () => void;
     onRedo: () => void;
     onDistributeEvenly: () => void;
@@ -23,8 +25,10 @@ export const Header: React.FC<HeaderProps> = ({
     canUndo,
     canRedo,
     themePreference,
+    availableUpdateVersion,
     onSave,
     onOpenBudgets,
+    onOpenUpdateModal,
     onUndo,
     onRedo,
     onDistributeEvenly,
@@ -63,6 +67,17 @@ export const Header: React.FC<HeaderProps> = ({
                         <span className="h-6 px-2.5 rounded-full hidden md:inline-flex items-center text-[11px] font-medium leading-none whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
                             Estimation Tool Only
                         </span>
+                        {availableUpdateVersion && (
+                            <button
+                                type="button"
+                                onClick={onOpenUpdateModal}
+                                className="h-6 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-semibold leading-none whitespace-nowrap bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-500/40 transition"
+                                title="A newer version is ready to install"
+                            >
+                                <i className="ph-bold ph-arrow-circle-up text-xs" />
+                                <span>Update v{availableUpdateVersion}</span>
+                            </button>
+                        )}
                     </div>
                 </div>
 

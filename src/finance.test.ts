@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STATE } from './constants';
 import { FinanceEngine } from './finance';
+import { UpdaterService } from './services/updaterService';
 import { BudgetStore } from './store';
 import { Utils } from './utils';
 
@@ -138,5 +139,27 @@ describe('BudgetStore — Undo/Redo, Dirty State & Node Selection', () => {
         expect(Utils.snapToDevicePixel(10.6, 1.25)).toBe(10.4);
         expect(Utils.snapToDevicePixel(100.34, 1.5)).toBeCloseTo(100 + 1 / 1.5, 10);
         expect(Utils.snapToDevicePixel(12.4, 1)).toBe(12);
+    });
+});
+
+describe('UpdaterService & Currency Formatting', () => {
+    it('formats download byte sizes cleanly', () => {
+        expect(UpdaterService.formatBytes(0)).toBe('0 B');
+        expect(UpdaterService.formatBytes(512)).toBe('512 B');
+        expect(UpdaterService.formatBytes(1536)).toBe('1.5 KB');
+        expect(UpdaterService.formatBytes(10 * 1024 * 1024)).toBe('10.0 MB');
+    });
+
+    it('rejects update checks cleanly when running outside the Tauri desktop runtime', async () => {
+        await expect(UpdaterService.checkForUpdate()).rejects.toThrow(
+            'In-app updates are only available in the desktop app.'
+        );
+    });
+
+    it('formats negative and fractional currency values accurately', () => {
+        expect(Utils.formatCurrency(-450)).toBe('-$450');
+        expect(Utils.formatCurrency(-0.004)).toBe('-$0.01');
+        expect(Utils.formatCurrency(1234.56)).toBe('$1,234.56');
+        expect(Utils.formatCurrency(7500)).toBe('$7,500');
     });
 });

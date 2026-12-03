@@ -262,6 +262,14 @@ pub fn build_app_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, AppMenuHandl
     )?;
 
     // --- Assemble Top-Level Menu ---
+    let check_updates = MenuItem::with_id(
+        app,
+        "app-check-updates",
+        "Check for Updates...",
+        true,
+        None::<&str>,
+    )?;
+
     #[cfg(target_os = "macos")]
     let menu = {
         let app_submenu = Submenu::with_items(
@@ -270,6 +278,7 @@ pub fn build_app_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, AppMenuHandl
             true,
             &[
                 &PredefinedMenuItem::about(app, Some("About Budgeting Tool"), None)?,
+                &check_updates,
                 &PredefinedMenuItem::separator(app)?,
                 &PredefinedMenuItem::services(app, Some("Services"))?,
                 &PredefinedMenuItem::separator(app)?,
@@ -294,16 +303,29 @@ pub fn build_app_menu(app: &AppHandle) -> tauri::Result<(Menu<Wry>, AppMenuHandl
     };
 
     #[cfg(not(target_os = "macos"))]
-    let menu = Menu::with_items(
-        app,
-        &[
-            &file_submenu,
-            &edit_submenu,
-            &budget_submenu,
-            &view_submenu,
-            &window_submenu,
-        ],
-    )?;
+    let menu = {
+        let help_submenu = Submenu::with_items(
+            app,
+            "Help",
+            true,
+            &[
+                &check_updates,
+                &PredefinedMenuItem::separator(app)?,
+                &PredefinedMenuItem::about(app, Some("About Budgeting Tool"), None)?,
+            ],
+        )?;
+        Menu::with_items(
+            app,
+            &[
+                &file_submenu,
+                &edit_submenu,
+                &budget_submenu,
+                &view_submenu,
+                &window_submenu,
+                &help_submenu,
+            ],
+        )?
+    };
 
     let handles = AppMenuHandles {
         file_save,

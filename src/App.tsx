@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { IncomeTaxPanel } from './components/IncomeTaxPanel';
 import { RoadmapCanvas } from './components/RoadmapCanvas';
 import { ToastContainer } from './components/ToastContainer';
+import { UpdateModal } from './components/UpdateModal';
 import { useBudgetApp } from './hooks/useBudgetApp';
 
 export const App: React.FC = () => {
@@ -30,8 +31,10 @@ export const App: React.FC = () => {
                 canUndo={app.store.canUndo()}
                 canRedo={app.store.canRedo()}
                 themePreference={app.themePreference}
+                availableUpdateVersion={app.updateInfo?.version ?? null}
                 onSave={() => void app.handleSaveCurrent()}
                 onOpenBudgets={() => void app.openBudgetsModal('open')}
+                onOpenUpdateModal={() => app.setUpdateModalOpen(true)}
                 onUndo={app.handleUndo}
                 onRedo={app.handleRedo}
                 onDistributeEvenly={app.handleDistributeEvenly}
@@ -176,6 +179,20 @@ export const App: React.FC = () => {
                 onSaveAndClose={app.handleSaveAndClose}
                 onDiscardAndClose={app.handleDiscardAndClose}
                 onCancel={() => app.setCloseConfirmOpen(false)}
+            />
+
+            <UpdateModal
+                isOpen={app.updateModalOpen}
+                status={app.updateStatus}
+                currentVersion={app.appVersion}
+                updateInfo={app.updateInfo}
+                progress={app.updateProgress}
+                errorMessage={app.updateError}
+                isDirty={app.store.isDirty}
+                activeBudgetName={app.store.activeBudgetName}
+                onClose={() => app.setUpdateModalOpen(false)}
+                onRecheck={() => app.handleCheckForUpdates({ openModal: true })}
+                onInstall={app.handleInstallUpdate}
             />
 
             <ContextMenu

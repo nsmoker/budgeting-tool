@@ -267,6 +267,17 @@ export const TauriBridge = {
         return listen('window-close-requested', () => handler());
     },
 
+    async getAppVersion(): Promise<string> {
+        if (isTauriRuntime()) {
+            try {
+                return await invoke<string>('get_app_version');
+            } catch {
+                return '1.0.0';
+            }
+        }
+        return '1.0.0';
+    },
+
     async getScaleFactor(): Promise<number> {
         if (isTauriRuntime()) {
             try {

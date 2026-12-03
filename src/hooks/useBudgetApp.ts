@@ -5,7 +5,9 @@ import { ClipboardService } from '../services/clipboardService';
 import { TauriBridge } from '../services/tauriBridge';
 import { ThemeService } from '../services/themeService';
 import { ToastService } from '../services/toastService';
+import { UpdaterService, type AvailableUpdateInfo, type DownloadProgress } from '../services/updaterService';
 import { BudgetStore } from '../store';
+import type { UpdateModalStatus } from '../components/UpdateModal';
 import type {
     BudgetModalMode,
     BudgetSummary,
@@ -38,6 +40,14 @@ export function useBudgetApp() {
     const [budgetsLoading, setBudgetsLoading] = useState(false);
     const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
     const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+
+    // Software updater state
+    const [appVersion, setAppVersion] = useState('1.0.0');
+    const [updateModalOpen, setUpdateModalOpen] = useState(false);
+    const [updateStatus, setUpdateStatus] = useState<UpdateModalStatus>('idle');
+    const [updateInfo, setUpdateInfo] = useState<AvailableUpdateInfo | null>(null);
+    const [updateProgress, setUpdateProgress] = useState<DownloadProgress | null>(null);
+    const [updateError, setUpdateError] = useState<string | null>(null);
 
     const legacyImportInputRef = useRef<HTMLInputElement | null>(null);
     const dropPreview = useDragDrop(store);
@@ -482,6 +492,61 @@ export function useBudgetApp() {
         }, { recordHistory: false });
     }, [store]);
 
+    const handleCheckForUpdates = useCallback(async ({ openModal = true }: { openModal?: boolean } = {}) => {
+        if (openModal) {
+            setUpdateModalOpen(true);
+            setUpdateStatus('checking');
+            setUpdateError(null);
+            setUpdateProgress(null);
+        }
+        try {
+            const info = await UpdaterService.checkForUpdate();
+            if (info) {
+                setUpdateInfo(info);
+                setUpdateStatus('available');
+            } else {
+                setUpdateInfo(null);
+                if (openModal) setUpdateStatus('up-to-date');
+            }
+        } catch (err) {
+            if (openModal) {
+                setUpdateError(err instanceof Error ? err.message : String(err));
+                setUpdateStatus('error');
+            }
+        }
+    }, []);
+
+    const handleInstallUpdate = useCallback(async (saveFirst: boolean) => {
+        if (!updateInfo) return;
+        try {
+            if (saveFirst) {
+                await handleSaveCurrent();
+            }
+            setUpdateStatus('downloading');
+            setUpdateError(null);
+            setUpdateProgress({ downloaded: 0, total: null, percent: 0 });
+            await UpdaterService.downloadAndInstall(updateInfo, (prog) => {
+                setUpdateProgress(prog);
+                if (prog.percent === 100) {
+                    setUpdateStatus('installing');
+                }
+            });
+        } catch (err) {
+            setUpdateError(err instanceof Error ? err.message : String(err));
+            setUpdateStatus('error');
+        }
+    }, [updateInfo, handleSaveCurrent]);
+
+    // Fetch installed version & run a silent non-intrusive update check on desktop launch
+    useEffect(() => {
+        void TauriBridge.getAppVersion().then(setAppVersion);
+        if (!TauriBridge.isDesktop()) return;
+        const timer = setTimeout(() => {
+            void handleCheckForUpdates({ openModal: false });
+        }, 3000);
+        return () => clearTimeout(timer);
+    }, [handleCheckForUpdates]);
+
     // Wire native OS Application Menu events & window close confirmation
     useEffect(() => {
         let unlistenMenu: (() => void) | null = null;
@@ -489,6 +554,9 @@ export function useBudgetApp() {
 
         void TauriBridge.onMenuAction((actionId) => {
             switch (actionId) {
+                case 'app-check-updates':
+                    void handleCheckForUpdates({ openModal: true });
+                    break;
                 case 'file-new':
                     void openBudgetsModal('new');
                     break;
@@ -587,7 +655,8 @@ export function useBudgetApp() {
         handleAddGoalToGroup,
         handleDistributeEvenly,
         handleZoomChange,
-        handleExpandCollapseAll
+        handleExpandCollapseAll,
+        handleCheckForUpdates
     ]);
 
     // Keyboard shortcuts (for non-menu keys & browser dev fallback)
@@ -709,10 +778,19 @@ export function useBudgetApp() {
         closeConfirmOpen,
         contextMenu,
         legacyImportInputRef,
+        appVersion,
+        updateModalOpen,
+        updateStatus,
+        updateInfo,
+        updateProgress,
+        updateError,
 
         setModalOpen,
         setCloseConfirmOpen,
         setContextMenu,
+        setUpdateModalOpen,
+        handleCheckForUpdates,
+        handleInstallUpdate,
         openBudgetsModal,
         handleSaveCurrent,
         handleSaveAs,
