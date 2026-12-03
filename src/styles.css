@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html:not(.dark) {
+    color-scheme: light;
+}
+html.dark {
+    color-scheme: dark;
+}
+html, body {
+    touch-action: manipulation;
+}
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+}
+html.dark body {
+    background-color: #020617;
+    color: #f8fafc;
+}
+.font-mono {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+input[type="number"] {
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.stage-stack-dragging {
+    opacity: 0.5;
+    border-color: #6366f1 !important;
+}
+#canvas-stage {
+    transform-origin: 0 0;
+}
+.node-selected {
+    box-shadow: 0 0 0 2px #6366f1, 0 0 0 4px rgba(99, 102, 241, 0.22);
+}
+html.dark .node-selected {
+    box-shadow: 0 0 0 2px #818cf8, 0 0 0 4px rgba(129, 140, 248, 0.25);
+}
+@keyframes checkPop {
+    0% { transform: scale(0.75); }
+    60% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+}
+.goal-complete-badge {
+    animation: checkPop 0.35s ease-out forwards;
+}
+@keyframes dropPreviewPulse {
+    0%, 100% { opacity: 0.92; }
+    50% { opacity: 1; }
+}
+.drop-preview-card {
+    animation: dropPreviewPulse 1.4s ease-in-out infinite;
+}
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+html.dark ::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 4px;
+}
+html.dark ::-webkit-scrollbar-thumb {
+    background: #334155;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}

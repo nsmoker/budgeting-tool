@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budgeting Tool</title>
+    <script>
+        // Apply persisted theme class before first paint to prevent light/dark flash
+        (() => {
+            try {
+                const pref = localStorage.getItem('budgeter.theme') || 'system';
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = pref === 'dark' || (pref === 'system' && prefersDark);
+                document.documentElement.classList.toggle('dark', isDark);
+            } catch (_) {}
+        })();
+    </script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+    <div id="root" class="min-h-screen flex flex-col"></div>
+    <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
